@@ -6,6 +6,16 @@ from pathlib import Path
 from typing import TextIO
 
 
+def find_largest_transaction(
+    transactions: list[dict[str, date | str | Decimal]],
+) -> dict[str, date | str | Decimal] | None:
+    """Return the first transaction with the highest amount, or None if empty."""
+    if not transactions:
+        return None
+
+    return max(transactions, key=lambda transaction: transaction["amount"])
+
+
 def calculate_spend_by_category(
     transactions: list[dict[str, date | str | Decimal]],
 ) -> dict[str, Decimal]:

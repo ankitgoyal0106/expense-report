@@ -2,7 +2,55 @@ from datetime import date
 from decimal import Decimal
 from io import StringIO
 
-from report import calculate_spend_by_category, calculate_total_spend, load_transactions
+from report import (
+    calculate_spend_by_category,
+    calculate_total_spend,
+    find_largest_transaction,
+    load_transactions,
+)
+
+
+def test_find_largest_transaction_returns_complete_transaction():
+    transactions = [
+        {"description": "Coffee", "amount": Decimal("5.25")},
+        {"description": "Electric Bill", "amount": Decimal("140.00")},
+        {"description": "Groceries", "amount": Decimal("75.30")},
+    ]
+
+    largest = find_largest_transaction(transactions)
+
+    assert largest == {
+        "description": "Electric Bill",
+        "amount": Decimal("140.00"),
+    }
+    assert isinstance(largest["amount"], Decimal)
+
+
+def test_find_largest_transaction_empty_transactions():
+    assert find_largest_transaction([]) is None
+
+
+def test_find_largest_transaction_returns_first_when_amounts_tie():
+    first = {"description": "Electric Bill", "amount": Decimal("140.00")}
+    second = {"description": "Dental Care", "amount": Decimal("140.00")}
+
+    largest = find_largest_transaction([first, second])
+
+    assert largest is first
+
+
+def test_find_largest_transaction_with_only_negative_amounts():
+    transactions = [
+        {"description": "Large Refund", "amount": Decimal("-20.00")},
+        {"description": "Small Refund", "amount": Decimal("-5.00")},
+    ]
+
+    largest = find_largest_transaction(transactions)
+
+    assert largest == {
+        "description": "Small Refund",
+        "amount": Decimal("-5.00"),
+    }
 
 
 def test_calculate_spend_by_category_groups_totals_and_sorts_highest_first():
