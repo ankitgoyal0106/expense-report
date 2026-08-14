@@ -5,6 +5,17 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import TextIO
 
+
+def calculate_total_spend(
+    transactions: list[dict[str, date | str | Decimal]],
+) -> Decimal:
+    """Return the sum of all transaction amounts using Decimal arithmetic."""
+    return sum(
+        (transaction["amount"] for transaction in transactions),
+        start=Decimal("0"),
+    )
+
+
 '''
 we are returning a list of dictionaries, where dictionary keys are strings
 and dictionary values are of type date, str, or Decimal.

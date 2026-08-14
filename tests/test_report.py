@@ -2,7 +2,37 @@ from datetime import date
 from decimal import Decimal
 from io import StringIO
 
-from report import load_transactions
+from report import calculate_total_spend, load_transactions
+
+
+def test_calculate_total_spend_adds_all_amounts_as_decimal():
+    transactions = [
+        {"amount": Decimal("0.10")},
+        {"amount": Decimal("0.20")},
+        {"amount": Decimal("42.37")},
+    ]
+
+    total = calculate_total_spend(transactions)
+
+    assert total == Decimal("42.67")
+    assert isinstance(total, Decimal)
+    assert not isinstance(total, float)
+
+
+def test_calculate_total_spend_empty_transactions():
+    total = calculate_total_spend([])
+
+    assert total == Decimal("0")
+    assert isinstance(total, Decimal)
+
+
+def test_calculate_total_spend_subtracts_refunds():
+    transactions = [
+        {"amount": Decimal("50.00")},
+        {"amount": Decimal("-12.50")},
+    ]
+
+    assert calculate_total_spend(transactions) == Decimal("37.50")
 
 
 def test_load_transactions_happy_path(tmp_path):
