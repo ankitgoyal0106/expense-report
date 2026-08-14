@@ -8,7 +8,61 @@ from report import (
     calculate_total_spend,
     find_largest_transaction,
     load_transactions,
+    summarize_transactions,
 )
+
+
+def test_summarize_transactions_returns_all_four_calculations():
+    largest = {
+        "date": date(2026, 2, 10),
+        "description": "Electric Bill",
+        "category": "Utilities",
+        "amount": Decimal("150.00"),
+    }
+    transactions = [
+        {
+            "date": date(2026, 1, 5),
+            "description": "Groceries",
+            "category": "Groceries",
+            "amount": Decimal("75.00"),
+        },
+        {
+            "date": date(2026, 1, 20),
+            "description": "Restaurant",
+            "category": "Dining",
+            "amount": Decimal("25.00"),
+        },
+        largest,
+        {
+            "date": date(2026, 2, 15),
+            "description": "Utility Credit",
+            "category": "Utilities",
+            "amount": Decimal("-10.00"),
+        },
+    ]
+
+    summary = summarize_transactions(transactions)
+
+    assert summary == {
+        "total_spend": Decimal("240.00"),
+        "spend_by_category": {
+            "Utilities": Decimal("140.00"),
+            "Groceries": Decimal("75.00"),
+            "Dining": Decimal("25.00"),
+        },
+        "largest_transaction": largest,
+        "monthly_average": Decimal("120.00"),
+    }
+    assert summary["largest_transaction"] is largest
+
+
+def test_summarize_transactions_empty_transactions():
+    assert summarize_transactions([]) == {
+        "total_spend": Decimal("0"),
+        "spend_by_category": {},
+        "largest_transaction": None,
+        "monthly_average": Decimal("0"),
+    }
 
 
 def test_calculate_monthly_average_uses_distinct_months():

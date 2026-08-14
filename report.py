@@ -6,6 +6,24 @@ from pathlib import Path
 from typing import TextIO
 
 
+def summarize_transactions(
+    transactions: list[dict[str, date | str | Decimal]],
+) -> dict[
+    str,
+    Decimal
+    | dict[str, Decimal]
+    | dict[str, date | str | Decimal]
+    | None,
+]:
+    """Return all report calculations for the supplied transactions."""
+    return {
+        "total_spend": calculate_total_spend(transactions),
+        "spend_by_category": calculate_spend_by_category(transactions),
+        "largest_transaction": find_largest_transaction(transactions),
+        "monthly_average": calculate_monthly_average(transactions),
+    }
+
+
 def calculate_monthly_average(
     transactions: list[dict[str, date | str | Decimal]],
 ) -> Decimal:
