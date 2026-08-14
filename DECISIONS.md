@@ -20,3 +20,9 @@ Why: The sample CSV records expenses as positive amounts. Summing those amounts 
 Chose: The largest single transaction is the valid transaction with the highest numeric amount. If multiple transactions have the same highest amount, the report returns the first one encountered in the CSV. If there are no valid transactions, it returns `None`.
 
 Why: The requirement does not define how to resolve ties. Keeping the first transaction provides a simple, deterministic result and preserves the CSV's original order without inventing a secondary sorting rule.
+
+## Monthly average
+
+Chose: Monthly average is total spend divided by the number of distinct calendar year-month combinations represented by valid transactions. For example, if valid transactions total `Decimal("600.00")` across January, February, and March 2026, the monthly average is `Decimal("600.00") / Decimal("3")`, or `Decimal("200.00")`. Empty input returns `Decimal("0")`.
+
+Why: This answers how much was spent per month represented in the report. A month with no valid transactions is not counted because the CSV cannot tell us whether spending was zero or its transactions are missing. Including the year ensures that, for example, January 2025 and January 2026 count as two distinct months. Both the total and divisor use `Decimal`, so money never touches floating point.

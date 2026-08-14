@@ -3,11 +3,51 @@ from decimal import Decimal
 from io import StringIO
 
 from report import (
+    calculate_monthly_average,
     calculate_spend_by_category,
     calculate_total_spend,
     find_largest_transaction,
     load_transactions,
 )
+
+
+def test_calculate_monthly_average_uses_distinct_months():
+    transactions = [
+        {"date": date(2026, 1, 5), "amount": Decimal("100.00")},
+        {"date": date(2026, 1, 20), "amount": Decimal("50.00")},
+        {"date": date(2026, 2, 10), "amount": Decimal("250.00")},
+    ]
+
+    average = calculate_monthly_average(transactions)
+
+    assert average == Decimal("200.00")
+    assert isinstance(average, Decimal)
+    assert not isinstance(average, float)
+
+
+def test_calculate_monthly_average_distinguishes_same_month_in_different_years():
+    transactions = [
+        {"date": date(2025, 1, 5), "amount": Decimal("100.00")},
+        {"date": date(2026, 1, 5), "amount": Decimal("300.00")},
+    ]
+
+    assert calculate_monthly_average(transactions) == Decimal("200.00")
+
+
+def test_calculate_monthly_average_empty_transactions():
+    average = calculate_monthly_average([])
+
+    assert average == Decimal("0")
+    assert isinstance(average, Decimal)
+
+
+def test_calculate_monthly_average_includes_refunds():
+    transactions = [
+        {"date": date(2026, 1, 5), "amount": Decimal("100.00")},
+        {"date": date(2026, 2, 5), "amount": Decimal("-20.00")},
+    ]
+
+    assert calculate_monthly_average(transactions) == Decimal("40.00")
 
 
 def test_find_largest_transaction_returns_complete_transaction():

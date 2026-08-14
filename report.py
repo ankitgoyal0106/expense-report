@@ -6,6 +6,20 @@ from pathlib import Path
 from typing import TextIO
 
 
+def calculate_monthly_average(
+    transactions: list[dict[str, date | str | Decimal]],
+) -> Decimal:
+    """Return total spend per distinct calendar month using Decimal arithmetic."""
+    if not transactions:
+        return Decimal("0")
+
+    months = {
+        (transaction["date"].year, transaction["date"].month)
+        for transaction in transactions
+    }
+    return calculate_total_spend(transactions) / Decimal(len(months))
+
+
 def find_largest_transaction(
     transactions: list[dict[str, date | str | Decimal]],
 ) -> dict[str, date | str | Decimal] | None:
