@@ -1,0 +1,51 @@
+date,description,category,amount
+2026-01-03,Fresh Fields Market,Groceries,64.28
+2026-01-04,Metro Transit Pass,Transportation,32.00
+2026-01-05,Corner Coffee,Coffee,5.45
+2026-01-07,Northside Pharmacy,Health,18.76
+2026-01-09,StreamFlix Subscription,Entertainment,15.99
+2026-01-11,Riverside Grill,Dining,38.42
+2026-01-13,City Electric Utility,Utilities,91.37
+2026-01-16,QuickFuel Station,Transportation,47.83
+2026-01-19,Paper and Pen Co,Office,23.14
+2026-01-22,Green Basket Grocer,Groceries,52.69
+2026-02-01,Oak Street Bakery,Dining,12.80
+2026-02-03,CloudBox Storage,Subscriptions,9.99
+2026-02-05,Metro Transit,Transportation,2.90
+2026-02-07,Harbor Books,Entertainment,27.50
+2026-02-09,Fresh Fields Market,Groceries,71.06
+2026-02-12,HomeNet Internet,Utilities,69.95
+2026-02-14,Bella Pasta,Dining,54.20
+2026-02-17,Central Hardware,Home,36.88
+2026-02-20,Corner Coffee,Coffee,4.95
+2026-02-24,Neighborhood Clinic,Health,85.00
+2026-03-02,Green Basket Grocer,Groceries,46.31
+2026-03-04,QuickFuel Station,Transportation,43.27
+2026-03-06,MusicNow Subscription,Entertainment,10.99
+2026-03-08,Sunrise Cafe,Dining,21.65
+2026-03-11,City Water Service,Utilities,38.44
+2026-03-XX,Fresh Fields Market,Groceries,29.10
+2026-03-16,Office Supply Depot,Office,41.73
+2026-03-19,Parkside Cinema,Entertainment,31.00
+2026-03-22,Fresh Fields Market,Groceries,67.92
+2026-03-26,Metro Transit Pass,Transportation,32.00
+2026-04-01,Corner Coffee,Coffee,6.10
+2026-04-03,Maple Dental Care,Health,120.00
+2026-04-06,Green Basket Grocer,Groceries,58.47
+2026-04-09,Lakeview Bistro,Dining,44.86
+2026-04-12,City Electric Utility,Utilities,88.19
+2026-04-15,QuickFuel Station,Transportation,49.52
+2026-04-18,CloudBox Storage,Subscriptions,not-an-amount
+2026-04-21,Garden Center,Home,33.75
+2026-04-24,Harbor Books,Entertainment,19.95
+2026-04-27,Oak Street Bakery,Dining,9.60
+2026-05-02,Fresh Fields Market,Groceries,73.84
+2026-05-05,Metro Transit,Transportation,2.90
+2026-05-08,Corner Coffee,Coffee,5.75
+2026-05-11,HomeNet Internet,Utilities,69.95
+2026-05-14,,Dining,28.40
+2026-05-17,Northside Pharmacy,Health,14.29
+2026-05-20,Green Basket Grocer,Groceries,61.18
+2026-05-23,Riverside Grill,Dining,42.70
+2026-05-26,Paper and Pen Co,Office,17.63
+2026-05-29,QuickFuel Station,Transportation,45.09
