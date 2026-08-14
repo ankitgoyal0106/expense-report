@@ -2,7 +2,42 @@ from datetime import date
 from decimal import Decimal
 from io import StringIO
 
-from report import calculate_total_spend, load_transactions
+from report import calculate_spend_by_category, calculate_total_spend, load_transactions
+
+
+def test_calculate_spend_by_category_groups_totals_and_sorts_highest_first():
+    transactions = [
+        {"category": "Dining", "amount": Decimal("20.10")},
+        {"category": "Groceries", "amount": Decimal("40.00")},
+        {"category": "Dining", "amount": Decimal("0.20")},
+        {"category": "Transportation", "amount": Decimal("25.00")},
+        {"category": "Groceries", "amount": Decimal("-5.00")},
+    ]
+
+    category_totals = calculate_spend_by_category(transactions)
+
+    assert list(category_totals.items()) == [
+        ("Groceries", Decimal("35.00")),
+        ("Transportation", Decimal("25.00")),
+        ("Dining", Decimal("20.30")),
+    ]
+    assert all(isinstance(total, Decimal) for total in category_totals.values())
+
+
+def test_calculate_spend_by_category_sorts_ties_alphabetically():
+    transactions = [
+        {"category": "Utilities", "amount": Decimal("20.00")},
+        {"category": "Dining", "amount": Decimal("20.00")},
+        {"category": "Groceries", "amount": Decimal("20.00")},
+    ]
+
+    category_totals = calculate_spend_by_category(transactions)
+
+    assert list(category_totals) == ["Dining", "Groceries", "Utilities"]
+
+
+def test_calculate_spend_by_category_empty_transactions():
+    assert calculate_spend_by_category([]) == {}
 
 
 def test_calculate_total_spend_adds_all_amounts_as_decimal():

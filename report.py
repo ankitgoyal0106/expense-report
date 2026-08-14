@@ -6,6 +6,25 @@ from pathlib import Path
 from typing import TextIO
 
 
+def calculate_spend_by_category(
+    transactions: list[dict[str, date | str | Decimal]],
+) -> dict[str, Decimal]:
+    """Return category totals sorted by amount descending, then category name."""
+    category_totals: dict[str, Decimal] = {}
+
+    for transaction in transactions:
+        category = transaction["category"]
+        amount = transaction["amount"]
+        category_totals[category] = category_totals.get(category, Decimal("0")) + amount
+
+    return dict(
+        sorted(
+            category_totals.items(),
+            key=lambda category_total: (-category_total[1], category_total[0]),
+        )
+    )
+
+
 def calculate_total_spend(
     transactions: list[dict[str, date | str | Decimal]],
 ) -> Decimal:
