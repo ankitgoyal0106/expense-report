@@ -127,6 +127,52 @@ def test_summarize_transactions_empty_transactions():
     }
 
 
+def test_summarize_five_selected_rows_from_sample_csv():
+    sample_path = Path(__file__).parent.parent / "sample.csv"
+    selected_descriptions = {
+        "Fresh Fields Market",
+        "Metro Transit Pass",
+        "Riverside Grill",
+        "Oak Street Bakery",
+        "HomeNet Internet",
+    }
+    result = load_transactions(sample_path, StringIO())
+    transactions = [
+        transaction
+        for transaction in result.transactions
+        if transaction["description"] in selected_descriptions
+        and transaction["date"]
+        in {
+            date(2026, 1, 3),
+            date(2026, 1, 4),
+            date(2026, 1, 11),
+            date(2026, 2, 1),
+            date(2026, 2, 12),
+        }
+    ]
+
+    assert len(transactions) == 5
+
+    summary = summarize_transactions(transactions)
+
+    assert summary == {
+        "total_spend": Decimal("217.45"),
+        "spend_by_category": {
+            "Utilities": Decimal("69.95"),
+            "Groceries": Decimal("64.28"),
+            "Dining": Decimal("51.22"),
+            "Transportation": Decimal("32.00"),
+        },
+        "largest_transaction": {
+            "date": date(2026, 2, 12),
+            "description": "HomeNet Internet",
+            "category": "Utilities",
+            "amount": Decimal("69.95"),
+        },
+        "monthly_average": Decimal("108.725"),
+    }
+
+
 def test_calculate_monthly_average_uses_distinct_months():
     transactions = [
         {"date": date(2026, 1, 5), "amount": Decimal("100.00")},
