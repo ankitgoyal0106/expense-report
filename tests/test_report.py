@@ -166,6 +166,19 @@ def test_calculate_monthly_average_includes_refunds():
     assert calculate_monthly_average(transactions) == Decimal("40.00")
 
 
+def test_calculate_monthly_average_never_uses_float_math():
+    transactions = [
+        {"date": date(2026, 1, 5), "amount": Decimal("0.10")},
+        {"date": date(2026, 1, 6), "amount": Decimal("0.20")},
+    ]
+
+    average = calculate_monthly_average(transactions)
+
+    assert average == Decimal("0.30")
+    assert isinstance(average, Decimal)
+    assert not isinstance(average, float)
+
+
 def test_find_largest_transaction_returns_complete_transaction():
     transactions = [
         {"description": "Coffee", "amount": Decimal("5.25")},
@@ -209,6 +222,20 @@ def test_find_largest_transaction_with_only_negative_amounts():
     }
 
 
+def test_find_largest_transaction_preserves_decimal_amount():
+    transactions = [
+        {"description": "Small purchase", "amount": Decimal("0.10")},
+        {"description": "Larger purchase", "amount": Decimal("0.20")},
+    ]
+
+    largest = find_largest_transaction(transactions)
+    amount = largest["amount"]
+
+    assert amount == Decimal("0.20")
+    assert isinstance(amount, Decimal)
+    assert not isinstance(amount, float)
+
+
 def test_calculate_spend_by_category_groups_totals_and_sorts_highest_first():
     transactions = [
         {"category": "Dining", "amount": Decimal("20.10")},
@@ -242,6 +269,20 @@ def test_calculate_spend_by_category_sorts_ties_alphabetically():
 
 def test_calculate_spend_by_category_empty_transactions():
     assert calculate_spend_by_category([]) == {}
+
+
+def test_calculate_spend_by_category_never_uses_float_math():
+    transactions = [
+        {"category": "Coffee", "amount": Decimal("0.10")},
+        {"category": "Coffee", "amount": Decimal("0.20")},
+    ]
+
+    category_totals = calculate_spend_by_category(transactions)
+    coffee_total = category_totals["Coffee"]
+
+    assert coffee_total == Decimal("0.30")
+    assert isinstance(coffee_total, Decimal)
+    assert not isinstance(coffee_total, float)
 
 
 def test_calculate_total_spend_adds_all_amounts_as_decimal():
