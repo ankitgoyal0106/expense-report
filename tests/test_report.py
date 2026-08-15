@@ -26,6 +26,21 @@ def test_main_prints_sample_csv_row_counts():
         "Rows read: 50\n"
         "Valid transactions: 44\n"
         "Skipped rows: 6\n"
+        "\n"
+        "Total spend: $1796.47\n"
+        "Spend by category:\n"
+        "  Groceries: $495.75\n"
+        "  Utilities: $357.90\n"
+        "  Transportation: $255.51\n"
+        "  Health: $238.05\n"
+        "  Dining: $224.23\n"
+        "  Entertainment: $105.43\n"
+        "  Office: $59.36\n"
+        "  Home: $33.75\n"
+        "  Coffee: $16.50\n"
+        "  Subscriptions: $9.99\n"
+        "Largest transaction: 2026-04-03 | Maple Dental Care | Health | $120.00\n"
+        "Monthly average: $359.29\n"
     )
     assert len(warnings.getvalue().splitlines()) == 6
 
@@ -43,6 +58,11 @@ def test_main_prints_zero_counts_for_empty_file(tmp_path):
         "Rows read: 0\n"
         "Valid transactions: 0\n"
         "Skipped rows: 0\n"
+        "\n"
+        "Total spend: $0.00\n"
+        "Spend by category:\n"
+        "Largest transaction: None\n"
+        "Monthly average: $0.00\n"
     )
     assert warnings.getvalue() == ""
 
@@ -59,6 +79,11 @@ def test_main_prints_zero_counts_and_warning_for_missing_file(tmp_path):
         "Rows read: 0\n"
         "Valid transactions: 0\n"
         "Skipped rows: 0\n"
+        "\n"
+        "Total spend: $0.00\n"
+        "Spend by category:\n"
+        "Largest transaction: None\n"
+        "Monthly average: $0.00\n"
     )
     assert warnings.getvalue() == f"Warning: file not found: {csv_path}\n"
 

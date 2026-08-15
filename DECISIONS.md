@@ -40,3 +40,9 @@ rows read = valid transactions + skipped rows
 The file-loading function will return the valid transaction list together with `rows_read` and `rows_skipped`. The valid count will be derived from the length of the transaction list rather than stored separately. Calculation functions will continue receiving only the valid transaction list.
 
 Why: Showing all three values tells the user how much input was processed and whether any data was discarded. Returning the counts from the same function that reads and validates the file avoids reading the CSV twice, while keeping parsing statistics separate from report calculations.
+
+## Report display
+
+Chose: The command-line report displays money with a dollar sign and exactly two decimal places. Spend by category retains its highest-first calculation order. The largest transaction displays its date, description, category, and amount; empty input displays `None`. Values requiring display rounding use `Decimal` formatting, which follows Python's default round-half-even Decimal context. Calculated values remain unrounded internally.
+
+Why: A consistent two-decimal display is familiar and readable for currency. Rounding only during formatting preserves the exact `Decimal` calculation results for later use.

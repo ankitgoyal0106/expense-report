@@ -148,7 +148,7 @@ def main(
     output_stream: TextIO = sys.stdout,
     warning_stream: TextIO = sys.stderr,
 ) -> int:
-    """Load a CSV path from argv and print its row-count summary."""
+    """Load a CSV path from argv and print its counts and expense summary."""
     if len(argv) != 1:
         print("Usage: python report.py <csv-file>", file=warning_stream)
         return 2
@@ -157,6 +157,26 @@ def main(
     print(f"Rows read: {result.rows_read}", file=output_stream)
     print(f"Valid transactions: {result.valid_count}", file=output_stream)
     print(f"Skipped rows: {result.rows_skipped}", file=output_stream)
+
+    summary = summarize_transactions(result.transactions)
+    print(file=output_stream)
+    print(f"Total spend: ${summary['total_spend']:.2f}", file=output_stream)
+    print("Spend by category:", file=output_stream)
+    for category, amount in summary["spend_by_category"].items():
+        print(f"  {category}: ${amount:.2f}", file=output_stream)
+
+    largest = summary["largest_transaction"]
+    if largest is None:
+        print("Largest transaction: None", file=output_stream)
+    else:
+        print(
+            "Largest transaction: "
+            f"{largest['date']} | {largest['description']} | "
+            f"{largest['category']} | ${largest['amount']:.2f}",
+            file=output_stream,
+        )
+
+    print(f"Monthly average: ${summary['monthly_average']:.2f}", file=output_stream)
     return 0
 
 
