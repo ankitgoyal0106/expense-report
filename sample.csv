@@ -7,7 +7,7 @@ date,description,category,amount
 2026-01-11,Riverside Grill,Dining,38.42
 2026-01-13,City Electric Utility,Utilities,91.37
 2026-01-16,QuickFuel Station,Transportation,47.83
-2026-01-19,Paper and Pen Co,Office,23.14
+2026-01-19,Paper and Pen Co,,23.14
 2026-01-22,Green Basket Grocer,Groceries,52.69
 2026-02-01,Oak Street Bakery,Dining,12.80
 2026-02-03,CloudBox Storage,Subscriptions,9.99
@@ -16,7 +16,7 @@ date,description,category,amount
 2026-02-09,Fresh Fields Market,Groceries,71.06
 2026-02-12,HomeNet Internet,Utilities,69.95
 2026-02-14,Bella Pasta,Dining,54.20
-2026-02-17,Central Hardware,Home,36.88
+2026-02-30,Central Hardware,Home,36.88
 2026-02-20,Corner Coffee,Coffee,4.95
 2026-02-24,Neighborhood Clinic,Health,85.00
 2026-03-02,Green Basket Grocer,Groceries,46.31
@@ -41,7 +41,7 @@ date,description,category,amount
 2026-04-27,Oak Street Bakery,Dining,9.60
 2026-05-02,Fresh Fields Market,Groceries,73.84
 2026-05-05,Metro Transit,Transportation,2.90
-2026-05-08,Corner Coffee,Coffee,5.75
+2026-05-08,Corner Coffee,Coffee,NaN
 2026-05-11,HomeNet Internet,Utilities,69.95
 2026-05-14,,Dining,28.40
 2026-05-17,Northside Pharmacy,Health,14.29

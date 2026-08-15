@@ -26,3 +26,17 @@ Why: The requirement does not define how to resolve ties. Keeping the first tran
 Chose: Monthly average is total spend divided by the number of distinct calendar year-month combinations represented by valid transactions. For example, if valid transactions total `Decimal("600.00")` across January, February, and March 2026, the monthly average is `Decimal("600.00") / Decimal("3")`, or `Decimal("200.00")`. Empty input returns `Decimal("0")`.
 
 Why: This answers how much was spent per month represented in the report. A month with no valid transactions is not counted because the CSV cannot tell us whether spending was zero or its transactions are missing. Including the year ensures that, for example, January 2025 and January 2026 count as two distinct months. Both the total and divisor use `Decimal`, so money never touches floating point.
+
+## CSV row counts
+
+Chose: The command-line output will show three counts: rows read, valid transactions, and skipped rows. `Rows read` counts every data row after the header, `Valid transactions` counts rows successfully parsed, and `Skipped rows` counts malformed rows rejected with a warning. The header is not a data row. Empty and missing files report zero for all three counts, while a missing file also produces a warning.
+
+The counts must always satisfy:
+
+```text
+rows read = valid transactions + skipped rows
+```
+
+The file-loading function will return the valid transaction list together with `rows_read` and `rows_skipped`. The valid count will be derived from the length of the transaction list rather than stored separately. Calculation functions will continue receiving only the valid transaction list.
+
+Why: Showing all three values tells the user how much input was processed and whether any data was discarded. Returning the counts from the same function that reads and validates the file avoids reading the CSV twice, while keeping parsing statistics separate from report calculations.

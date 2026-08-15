@@ -1,6 +1,7 @@
 from datetime import date
 from decimal import Decimal
 from io import StringIO
+from pathlib import Path
 
 from report import (
     calculate_monthly_average,
@@ -8,8 +9,69 @@ from report import (
     calculate_total_spend,
     find_largest_transaction,
     load_transactions,
+    main,
     summarize_transactions,
 )
+
+
+def test_main_prints_sample_csv_row_counts():
+    sample_path = Path(__file__).parent.parent / "sample.csv"
+    output = StringIO()
+    warnings = StringIO()
+
+    exit_code = main([str(sample_path)], output, warnings)
+
+    assert exit_code == 0
+    assert output.getvalue() == (
+        "Rows read: 50\n"
+        "Valid transactions: 44\n"
+        "Skipped rows: 6\n"
+    )
+    assert len(warnings.getvalue().splitlines()) == 6
+
+
+def test_main_prints_zero_counts_for_empty_file(tmp_path):
+    csv_path = tmp_path / "empty.csv"
+    csv_path.write_text("", encoding="utf-8")
+    output = StringIO()
+    warnings = StringIO()
+
+    exit_code = main([str(csv_path)], output, warnings)
+
+    assert exit_code == 0
+    assert output.getvalue() == (
+        "Rows read: 0\n"
+        "Valid transactions: 0\n"
+        "Skipped rows: 0\n"
+    )
+    assert warnings.getvalue() == ""
+
+
+def test_main_prints_zero_counts_and_warning_for_missing_file(tmp_path):
+    csv_path = tmp_path / "missing.csv"
+    output = StringIO()
+    warnings = StringIO()
+
+    exit_code = main([str(csv_path)], output, warnings)
+
+    assert exit_code == 0
+    assert output.getvalue() == (
+        "Rows read: 0\n"
+        "Valid transactions: 0\n"
+        "Skipped rows: 0\n"
+    )
+    assert warnings.getvalue() == f"Warning: file not found: {csv_path}\n"
+
+
+def test_main_without_file_path_prints_usage_and_does_not_print_counts():
+    output = StringIO()
+    warnings = StringIO()
+
+    exit_code = main([], output, warnings)
+
+    assert exit_code == 2
+    assert output.getvalue() == ""
+    assert warnings.getvalue() == "Usage: python report.py <csv-file>\n"
 
 
 def test_summarize_transactions_returns_all_four_calculations():
@@ -221,9 +283,9 @@ def test_load_transactions_happy_path(tmp_path):
     )
     warnings = StringIO()
 
-    transactions = load_transactions(csv_path, warnings)
+    result = load_transactions(csv_path, warnings)
 
-    assert transactions == [
+    assert result.transactions == [
         {
             "date": date(2026, 1, 15),
             "description": "Neighborhood Market",
@@ -231,6 +293,9 @@ def test_load_transactions_happy_path(tmp_path):
             "amount": Decimal("42.37"),
         }
     ]
+    assert result.rows_read == 1
+    assert result.valid_count == 1
+    assert result.rows_skipped == 0
     assert warnings.getvalue() == ""
 
 
@@ -242,8 +307,8 @@ def test_load_transactions_parses_money_as_decimal_not_float(tmp_path):
         encoding="utf-8",
     )
 
-    transactions = load_transactions(csv_path, StringIO())
-    amount = transactions[0]["amount"]
+    result = load_transactions(csv_path, StringIO())
+    amount = result.transactions[0]["amount"]
 
     assert isinstance(amount, Decimal)
     assert not isinstance(amount, float)
@@ -260,9 +325,14 @@ def test_load_transactions_skips_malformed_row_with_warning(tmp_path):
     )
     warnings = StringIO()
 
-    transactions = load_transactions(csv_path, warnings)
+    result = load_transactions(csv_path, warnings)
 
-    assert [transaction["description"] for transaction in transactions] == ["City Transit"]
+    assert [transaction["description"] for transaction in result.transactions] == [
+        "City Transit"
+    ]
+    assert result.rows_read == 2
+    assert result.valid_count == 1
+    assert result.rows_skipped == 1
     assert warnings.getvalue() == "Warning: skipping malformed row 2\n"
 
 
@@ -271,7 +341,12 @@ def test_load_transactions_empty_file(tmp_path):
     csv_path.write_text("", encoding="utf-8")
     warnings = StringIO()
 
-    assert load_transactions(csv_path, warnings) == []
+    result = load_transactions(csv_path, warnings)
+
+    assert result.transactions == []
+    assert result.rows_read == 0
+    assert result.valid_count == 0
+    assert result.rows_skipped == 0
     assert warnings.getvalue() == ""
 
 
@@ -279,5 +354,67 @@ def test_load_transactions_missing_file(tmp_path):
     csv_path = tmp_path / "missing.csv"
     warnings = StringIO()
 
-    assert load_transactions(csv_path, warnings) == []
+    result = load_transactions(csv_path, warnings)
+
+    assert result.transactions == []
+    assert result.rows_read == 0
+    assert result.valid_count == 0
+    assert result.rows_skipped == 0
     assert warnings.getvalue() == f"Warning: file not found: {csv_path}\n"
+
+
+def test_load_transactions_missing_columns_counts_all_data_rows_as_skipped(tmp_path):
+    csv_path = tmp_path / "transactions.csv"
+    csv_path.write_text(
+        "date,description,amount\n"
+        "2026-01-15,Neighborhood Market,42.37\n"
+        "2026-01-16,City Transit,2.90\n",
+        encoding="utf-8",
+    )
+    warnings = StringIO()
+
+    result = load_transactions(csv_path, warnings)
+
+    assert result.transactions == []
+    assert result.rows_read == 2
+    assert result.valid_count == 0
+    assert result.rows_skipped == 2
+    assert warnings.getvalue() == "Warning: CSV is missing one or more required columns\n"
+
+
+def test_load_transactions_sample_csv_counts_valid_and_skipped_rows():
+    sample_path = Path(__file__).parent.parent / "sample.csv"
+    warnings = StringIO()
+
+    result = load_transactions(sample_path, warnings)
+
+    assert result.rows_read == 50
+    assert result.valid_count == 44
+    assert result.rows_skipped == 6
+    assert result.rows_read == result.valid_count + result.rows_skipped
+    assert warnings.getvalue().splitlines() == [
+        "Warning: skipping malformed row 10",
+        "Warning: skipping malformed row 19",
+        "Warning: skipping malformed row 27",
+        "Warning: skipping malformed row 38",
+        "Warning: skipping malformed row 44",
+        "Warning: skipping malformed row 46",
+    ]
+    assert all(
+        isinstance(transaction["amount"], Decimal)
+        for transaction in result.transactions
+    )
+
+
+def test_load_result_transactions_can_be_passed_to_calculations(tmp_path):
+    csv_path = tmp_path / "transactions.csv"
+    csv_path.write_text(
+        "date,description,category,amount\n"
+        "2026-01-15,Neighborhood Market,Groceries,42.37\n",
+        encoding="utf-8",
+    )
+
+    result = load_transactions(csv_path, StringIO())
+    summary = summarize_transactions(result.transactions)
+
+    assert summary["total_spend"] == Decimal("42.37")

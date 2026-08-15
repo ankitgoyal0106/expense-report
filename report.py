@@ -1,9 +1,23 @@
 import csv
 import sys
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import TextIO
+
+
+@dataclass(frozen=True)
+class TransactionLoadResult:
+    """Valid transactions and row counts produced while loading a CSV file."""
+
+    transactions: list[dict[str, date | str | Decimal]]
+    rows_read: int
+    rows_skipped: int
+
+    @property
+    def valid_count(self) -> int:
+        return len(self.transactions)
 
 
 def summarize_transactions(
@@ -77,33 +91,34 @@ def calculate_total_spend(
     )
 
 
-'''
-we are returning a list of dictionaries, where dictionary keys are strings
-and dictionary values are of type date, str, or Decimal.
-'''
 def load_transactions(
     path: str | Path, warning_stream: TextIO = sys.stderr
-) -> list[dict[str, date | str | Decimal]]:
-    """Read a CSV file and return its valid, typed transaction rows."""
+) -> TransactionLoadResult:
+    """Read and validate a CSV file, returning transactions and row counts."""
     transactions: list[dict[str, date | str | Decimal]] = []
+    rows_read = 0
+    rows_skipped = 0
 
     try:
         csv_file = Path(path).open(newline="", encoding="utf-8-sig")
     except FileNotFoundError:
         print(f"Warning: file not found: {path}", file=warning_stream)
-        return transactions
+        return TransactionLoadResult(transactions, rows_read, rows_skipped)
 
     with csv_file:
         reader = csv.DictReader(csv_file)
         if reader.fieldnames is None:
-            return transactions
+            return TransactionLoadResult(transactions, rows_read, rows_skipped)
 
         required_fields = {"date", "description", "category", "amount"}
         if not required_fields.issubset(reader.fieldnames):
             print("Warning: CSV is missing one or more required columns", file=warning_stream)
-            return transactions
+            rows_read = sum(1 for _ in reader)
+            rows_skipped = rows_read
+            return TransactionLoadResult(transactions, rows_read, rows_skipped)
 
         for line_number, row in enumerate(reader, start=2):
+            rows_read += 1
             try:
                 transaction_date = date.fromisoformat(row["date"].strip())
                 description = row["description"].strip()
@@ -113,6 +128,7 @@ def load_transactions(
                     raise ValueError
             except (AttributeError, InvalidOperation, TypeError, ValueError):
                 print(f"Warning: skipping malformed row {line_number}", file=warning_stream)
+                rows_skipped += 1
                 continue
 
             transactions.append(
@@ -124,4 +140,25 @@ def load_transactions(
                 }
             )
 
-    return transactions
+    return TransactionLoadResult(transactions, rows_read, rows_skipped)
+
+
+def main(
+    argv: list[str],
+    output_stream: TextIO = sys.stdout,
+    warning_stream: TextIO = sys.stderr,
+) -> int:
+    """Load a CSV path from argv and print its row-count summary."""
+    if len(argv) != 1:
+        print("Usage: python report.py <csv-file>", file=warning_stream)
+        return 2
+
+    result = load_transactions(argv[0], warning_stream)
+    print(f"Rows read: {result.rows_read}", file=output_stream)
+    print(f"Valid transactions: {result.valid_count}", file=output_stream)
+    print(f"Skipped rows: {result.rows_skipped}", file=output_stream)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
